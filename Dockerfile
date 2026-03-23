@@ -66,10 +66,20 @@ RUN apt-get update \
    && cp /etc/nginx/modsec/crs/crs-setup.conf.example /etc/nginx/modsec/crs/crs-setup.conf \
    && rm /tmp/crs.tar.gz
 
+# CRS tuning for Node.js API/proxy workloads
+# - Raise anomaly threshold from 5 to 10 (avoids false positives on browser requests)
+# - Keep paranoia level at 1 (default, production-safe)
+RUN printf '%s\n' \
+   'SecAction "id:900110, phase:1, pass, nolog, \' \
+   '  setvar:tx.inbound_anomaly_score_threshold=10, \' \
+   '  setvar:tx.outbound_anomaly_score_threshold=4"' \
+   > /etc/nginx/modsec/crs/crs-node-tuning.conf
+
 # ModSecurity main include file
 RUN printf '%s\n' \
    'Include /etc/nginx/modsec/modsecurity.conf' \
    'Include /etc/nginx/modsec/crs/crs-setup.conf' \
+   'Include /etc/nginx/modsec/crs/crs-node-tuning.conf' \
    'Include /etc/nginx/modsec/crs/rules/*.conf' \
    > /etc/nginx/modsec/main.conf
 
