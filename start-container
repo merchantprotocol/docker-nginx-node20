@@ -49,8 +49,8 @@ if [ -n "$WAZUH_MANAGER" ] && [ -f /var/ossec/etc/ossec.conf ]; then
     if [ -n "$WAZUH_AGENT_NAME" ]; then
         sed -i "s|<agent_name>.*</agent_name>|<agent_name>${WAZUH_AGENT_NAME}</agent_name>|" /var/ossec/etc/ossec.conf
     fi
-    sed -i 's/autostart=false/autostart=true/' /etc/supervisor/conf.d/supervisord.conf
+    sed -i 's/autostart=false/autostart=true/' /etc/supervisor/supervisord.conf
 fi
 
 # Start the container services (this runs foreground — must be last)
-exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
+exec /usr/bin/supervisord -c /etc/supervisor/supervisord.conf
