@@ -34,7 +34,7 @@ This Docker image is designed to satisfy SOC 2 Type II trust service criteria fo
 | SQL Injection Protection | OWASP CRS rules block common injection patterns | Validated by `just test-waf` |
 | XSS Protection | OWASP CRS rules + `X-XSS-Protection` header | `default-ssl.conf` |
 | CSRF Detection | OWASP CRS anomaly scoring | ModSecurity audit log |
-| Request Validation | ModSecurity inspects all inbound requests | `modsecurity.conf` SecRuleEngine On |
+| Request Validation | ModSecurity inspects all inbound requests | `modsecurity.conf` SecRuleEngine DetectionOnly (default); opt in to blocking via `modsec-exclusions.conf` with `SecRuleEngine On` |
 
 ### CC6.7 — Encryption in Transit
 

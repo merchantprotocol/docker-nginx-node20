@@ -15,6 +15,19 @@ fi
 if test -e /var/www/html/nginx.d/nginx-ssl.conf; then
     cp /var/www/html/nginx.d/nginx-ssl.conf /etc/nginx/sites-enabled/default-ssl
 fi
+if test -e /var/www/html/nginx.d/modsec-exclusions.conf; then
+    cp /var/www/html/nginx.d/modsec-exclusions.conf /etc/nginx/modsec/crs/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf
+    # Apply SecRuleEngine directive from exclusions to the base config
+    # (RESPONSE-999 overrides don't take effect in ModSecurity-nginx)
+    if grep -q '^SecRuleEngine' /var/www/html/nginx.d/modsec-exclusions.conf; then
+        ENGINE=$(grep '^SecRuleEngine' /var/www/html/nginx.d/modsec-exclusions.conf | head -1)
+        sed -i "s/^SecRuleEngine .*/$ENGINE/" /etc/nginx/modsec/modsecurity.conf
+    fi
+    # If SecRuleEngine Off, disable modsecurity in nginx vhosts entirely
+    if grep -q '^SecRuleEngine Off' /var/www/html/nginx.d/modsec-exclusions.conf; then
+        sed -i 's/modsecurity on;/modsecurity off;/g' /etc/nginx/sites-enabled/default-ssl /etc/nginx/sites-available/default 2>/dev/null
+    fi
+fi
 
 # Moving potential supervisor files
 if test -d /var/www/html/supervisor.d/; then
